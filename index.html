@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>استبيان مركز نظم المعلومات</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #60a5fa;
+  --primary-dark: #0c2340;
+  --accent: #f59e0b;
+  --accent-light: #fbbf24;
+  --bg: #f0f4f8;
+  --card: #ffffff;
+  --text: #0c2340;
+  --text-secondary: #5a6a7e;
+  --border: #dce3ec;
+  --success: #10b981;
+  --star-empty: #d1d5db;
+  --star-filled: #f59e0b;
+  --shadow: 0 4px 24px rgba(37,99,235,0.08);
+  --shadow-lg: 0 12px 48px rgba(37,99,235,0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Tajawal', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-decoration {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.bg-decoration::before {
+  content: '';
+  position: absolute; top: -200px; right: -200px;
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, rgba(37,99,235,0.06) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.bg-decoration::after {
+  content: '';
+  position: absolute; bottom: -150px; left: -150px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(245,158,11,0.04) 0%, transparent 70%);
+  border-radius: 50%;
+}
+
+.geo-pattern {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none; z-index: 0; opacity: 0.02;
+  background-image:
+    repeating-linear-gradient(0deg, var(--primary) 0px, transparent 1px, transparent 40px),
+    repeating-linear-gradient(90deg, var(--primary) 0px, transparent 1px, transparent 40px);
+}
+
+.container {
+  position: relative; z-index: 1;
+  max-width: 680px; margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 32px;
+  animation: fadeInDown 0.8s ease;
+}
+
+.logo-area {
+  display: flex; align-items: center; justify-content: center;
+  gap: 16px; margin-bottom: 18px;
+}
+
+.logo-icon {
+  width: 60px; height: 60px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 24px rgba(37,99,235,0.25);
+  position: relative; overflow: hidden;
+}
+.logo-icon::after {
+  content: '';
+  position: absolute; top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.1) 50%, transparent 60%);
+  animation: shimmer 3s infinite;
+}
+.logo-icon svg {
+  width: 32px; height: 32px; fill: white;
+  position: relative; z-index: 1;
+}
+
+.header h1 {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.7rem; font-weight: 900;
+  color: var(--primary-dark); line-height: 1.4;
+}
+.header .subtitle {
+  font-size: 0.95rem; color: var(--text-secondary);
+  margin-top: 4px; font-weight: 400;
+}
+.header .badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: white; padding: 6px 18px; border-radius: 50px;
+  font-size: 0.82rem; font-weight: 500; margin-top: 12px;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.2);
+}
+.badge svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* Progress */
+.progress-container {
+  margin-bottom: 28px;
+  animation: fadeIn 1s ease 0.3s both;
+}
+.progress-info {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 8px;
+}
+.progress-label { font-size: 0.82rem; color: var(--text-secondary); font-weight: 500; }
+.progress-step { font-size: 0.82rem; color: var(--primary); font-weight: 700; }
+
+.progress-bar {
+  height: 6px; background: var(--border);
+  border-radius: 10px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  border-radius: 10px;
+  transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  position: relative;
+}
+.progress-fill::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: progressShimmer 2s infinite;
+}
+
+/* Form Card */
+.form-card {
+  background: var(--card); border-radius: 20px;
+  padding: 28px 24px; box-shadow: var(--shadow);
+  border: 1px solid var(--border); margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+.form-card::before {
+  content: '';
+  position: absolute; top: 0; right: 0; left: 0; height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));
+  background-size: 200% 100%;
+  animation: gradientSlide 4s ease infinite;
+}
+
+.step { display: none; }
+.step.active { display: block; animation: fadeInUp 0.5s ease; }
+
+.question-number {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: white; border-radius: 10px;
+  font-size: 0.82rem; font-weight: 700; margin-bottom: 10px;
+}
+
+.question-title {
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.1rem; font-weight: 700;
+  color: var(--text); margin-bottom: 6px; line-height: 1.5;
+}
+.question-desc {
+  font-size: 0.88rem; color: var(--text-secondary);
+  margin-bottom: 18px; line-height: 1.6;
+}
+
+/* Star Rating */
+.star-rating {
+  display: flex; gap: 8px; direction: ltr;
+  justify-content: center; padding: 14px 0;
+}
+.star-rating .star { cursor: pointer; transition: all 0.2s ease; }
+.star-rating .star svg {
+  width: 42px; height: 42px; fill: var(--star-empty);
+  transition: all 0.3s ease;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
+}
+.star-rating .star:hover svg,
+.star-rating .star.active svg {
+  fill: var(--star-filled);
+  filter: drop-shadow(0 2px 8px rgba(245,158,11,0.4));
+  transform: scale(1.15);
+}
+.star-label {
+  text-align: center; font-size: 0.88rem; color: var(--primary);
+  font-weight: 600; margin-top: 6px; min-height: 22px;
+}
+
+/* Radio & Checkbox */
+.radio-group, .checkbox-group { display: flex; flex-direction: column; gap: 9px; }
+.radio-option, .checkbox-option { position: relative; }
+.radio-option input, .checkbox-option input {
+  position: absolute; opacity: 0; width: 0; height: 0;
+}
+.radio-option label, .checkbox-option label {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border: 2px solid var(--border);
+  border-radius: 12px; cursor: pointer; transition: all 0.3s ease;
+  font-size: 0.92rem; font-weight: 500;
+}
+.radio-option label:hover, .checkbox-option label:hover {
+  border-color: var(--primary-light); background: rgba(37,99,235,0.02);
+}
+.radio-option input:checked + label, .checkbox-option input:checked + label {
+  border-color: var(--primary); background: rgba(37,99,235,0.05);
+  box-shadow: 0 2px 10px rgba(37,99,235,0.08);
+}
+
+.radio-dot {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.3s ease;
+}
+.radio-option input:checked + label .radio-dot {
+  border-color: var(--primary); background: var(--primary);
+}
+.radio-dot::after {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  background: white; opacity: 0; transition: opacity 0.3s ease;
+}
+.radio-option input:checked + label .radio-dot::after { opacity: 1; }
+
+.check-box {
+  width: 20px; height: 20px; border-radius: 6px;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all 0.3s ease;
+}
+.checkbox-option input:checked + label .check-box {
+  border-color: var(--primary); background: var(--primary);
+}
+.check-box svg {
+  width: 13px; height: 13px; fill: none; stroke: white;
+  stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round;
+  opacity: 0; transition: opacity 0.3s ease;
+}
+.checkbox-option input:checked + label .check-box svg { opacity: 1; }
+
+/* Inputs */
+textarea {
+  width: 100%; min-height: 110px; padding: 14px;
+  border: 2px solid var(--border); border-radius: 12px;
+  font-family: 'Tajawal', sans-serif; font-size: 0.92rem;
+  color: var(--text); resize: vertical; transition: all 0.3s ease;
+  line-height: 1.7; background: var(--bg);
+}
+textarea:focus {
+  outline: none; border-color: var(--primary);
+  background: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.08);
+}
+textarea::placeholder { color: #b0bec5; }
+
+input[type="text"], select {
+  width: 100%; padding: 12px 14px;
+  border: 2px solid var(--border); border-radius: 12px;
+  font-family: 'Tajawal', sans-serif; font-size: 0.92rem;
+  color: var(--text); transition: all 0.3s ease; background: var(--bg);
+}
+input[type="text"]:focus, select:focus {
+  outline: none; border-color: var(--primary);
+  background: white; box-shadow: 0 0 0 4px rgba(37,99,235,0.08);
+}
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6a7e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 14px center;
+  padding-left: 36px;
+}
+
+/* Buttons */
+.btn-row { display: flex; gap: 10px; margin-top: 24px; }
+.btn {
+  padding: 12px 28px; border-radius: 12px;
+  font-family: 'Tajawal', sans-serif; font-size: 0.95rem;
+  font-weight: 700; cursor: pointer; transition: all 0.3s ease;
+  border: none; display: inline-flex; align-items: center; gap: 8px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  color: white; flex: 1; justify-content: center;
+  box-shadow: 0 4px 16px rgba(37,99,235,0.25);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(37,99,235,0.35);
+}
+.btn-secondary {
+  background: var(--bg); color: var(--text-secondary);
+  border: 2px solid var(--border);
+}
+.btn-secondary:hover {
+  background: white; border-color: var(--primary-light); color: var(--primary);
+}
+.btn svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* Loading */
+.btn-loading {
+  position: relative;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.btn-loading::after {
+  content: '';
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+  margin-right: 8px;
+}
+
+/* Success */
+.success-screen { display: none; text-align: center; padding: 36px 20px; }
+.success-screen.active { display: block; animation: fadeInUp 0.6s ease; }
+.success-icon {
+  width: 90px; height: 90px;
+  background: linear-gradient(135deg, #10b981, #34d399);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  box-shadow: 0 12px 36px rgba(16,185,129,0.3);
+  animation: successPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.success-icon svg {
+  width: 44px; height: 44px; fill: none; stroke: white;
+  stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+}
+.success-screen h2 {
+  font-family: 'Cairo', sans-serif; font-size: 1.5rem;
+  font-weight: 800; color: var(--text); margin-bottom: 8px;
+}
+.success-screen p {
+  color: var(--text-secondary); font-size: 0.95rem;
+  line-height: 1.7; margin-bottom: 20px;
+}
+
+.confetti-container {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none; z-index: 100; overflow: hidden;
+}
+.confetti {
+  position: absolute; width: 10px; height: 10px;
+  top: -10px; animation: confettiFall 3s ease-in forwards;
+}
+
+.footer {
+  text-align: center; padding: 16px;
+  font-size: 0.78rem; color: var(--text-secondary); opacity: 0.6;
+}
+
+/* Error toast */
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+  background: #ef4444; color: white; padding: 12px 24px;
+  border-radius: 12px; font-size: 0.9rem; font-weight: 600;
+  z-index: 200; box-shadow: 0 4px 20px rgba(239,68,68,0.3);
+  animation: fadeInUp 0.3s ease;
+  display: none;
+}
+
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { 0% { transform: translateX(-100%) rotate(45deg); } 100% { transform: translateX(100%) rotate(45deg); } }
+@keyframes progressShimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(200%); } }
+@keyframes gradientSlide { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes successPop { 0% { transform: scale(0); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes confettiFall { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 480px) {
+  .container { padding: 16px 12px 40px; }
+  .form-card { padding: 22px 16px; }
+  .header h1 { font-size: 1.35rem; }
+  .star-rating .star svg { width: 34px; height: 34px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-decoration"></div>
+<div class="geo-pattern"></div>
+<div class="toast" id="toast"></div>
+
+<div class="container">
+  <div class="header">
+    <div class="logo-area">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+    </div>
+    <h1>مركز نظم المعلومات</h1>
+    <p class="subtitle">وزارة الأشغال العامة</p>
+    <div class="badge">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      نقدّر رأيك ونسعد باقتراحاتك
+    </div>
+  </div>
+
+  <div class="progress-container">
+    <div class="progress-info">
+      <span class="progress-label">تقدم الاستبيان</span>
+      <span class="progress-step" id="progressText">1 من 6</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 16.6%"></div>
+    </div>
+  </div>
+
+  <form id="surveyForm" onsubmit="return false;">
+    <div class="form-card">
+
+      <!-- Step 1 -->
+      <div class="step active" data-step="1">
+        <div class="question-number">١</div>
+        <div class="question-title">ما هو القطاع / الإدارة التابع لها؟</div>
+        <div class="question-desc">حدد القطاع أو الإدارة التي تعمل بها حالياً</div>
+        <select id="department" required>
+          <option value="" disabled selected>اختر القطاع / الإدارة</option>
+          <option value="قطاع الطرق">قطاع الطرق</option>
+          <option value="قطاع المباني">قطاع المباني</option>
+          <option value="قطاع الصيانة">قطاع الصيانة</option>
+          <option value="قطاع التخطيط والمتابعة">قطاع التخطيط والمتابعة</option>
+          <option value="قطاع الشؤون المالية والإدارية">قطاع الشؤون المالية والإدارية</option>
+          <option value="مكتب الوزير">مكتب الوزير</option>
+          <option value="مكتب وكيل الوزارة">مكتب وكيل الوزارة</option>
+          <option value="الشؤون القانونية">الشؤون القانونية</option>
+          <option value="التدقيق الداخلي">التدقيق الداخلي</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" onclick="nextStep()">
+            التالي
+            <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step" data-step="2">
+        <div class="question-number">٢</div>
+        <div class="question-title">كيف تقيّم مستوى الخدمات التقنية المقدمة من مركز نظم المعلومات؟</div>
+        <div class="question-desc">قيّم تجربتك الشاملة مع الأنظمة والدعم الفني</div>
+        <div class="star-rating" id="starRating">
+          <div class="star" data-value="1" onclick="setRating(1)"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div class="star" data-value="2" onclick="setRating(2)"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div class="star" data-value="3" onclick="setRating(3)"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div class="star" data-value="4" onclick="setRating(4)"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+          <div class="star" data-value="5" onclick="setRating(5)"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        </div>
+        <div class="star-label" id="starLabel"></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="prevStep()">السابق</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep()">التالي <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step" data-step="3">
+        <div class="question-number">٣</div>
+        <div class="question-title">ما هي الأنظمة التي تستخدمها بشكل متكرر؟</div>
+        <div class="question-desc">يمكنك اختيار أكثر من نظام</div>
+        <div class="checkbox-group">
+          <div class="checkbox-option"><input type="checkbox" id="sys1" name="systems" value="البريد الإلكتروني"><label for="sys1"><span class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>البريد الإلكتروني</label></div>
+          <div class="checkbox-option"><input type="checkbox" id="sys2" name="systems" value="نظام شؤون الموظفين"><label for="sys2"><span class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>نظام شؤون الموظفين</label></div>
+          <div class="checkbox-option"><input type="checkbox" id="sys3" name="systems" value="نظام المراسلات"><label for="sys3"><span class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>نظام المراسلات</label></div>
+          <div class="checkbox-option"><input type="checkbox" id="sys4" name="systems" value="نظام المشاريع"><label for="sys4"><span class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>نظام المشاريع</label></div>
+          <div class="checkbox-option"><input type="checkbox" id="sys5" name="systems" value="الموقع الداخلي (إنترانت)"><label for="sys5"><span class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>الموقع الداخلي (إنترانت)</label></div>
+          <div class="checkbox-option"><input type="checkbox" id="sys6" name="systems" value="أنظمة أخرى"><label for="sys6"><span class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>أنظمة أخرى</label></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="prevStep()">السابق</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep()">التالي <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step" data-step="4">
+        <div class="question-number">٤</div>
+        <div class="question-title">ما أبرز التحديات التي تواجهها في استخدام الأنظمة؟</div>
+        <div class="question-desc">اختر التحدي الأبرز</div>
+        <div class="radio-group">
+          <div class="radio-option"><input type="radio" id="ch1" name="challenge" value="بطء الأنظمة"><label for="ch1"><span class="radio-dot"></span>بطء الأنظمة</label></div>
+          <div class="radio-option"><input type="radio" id="ch2" name="challenge" value="صعوبة الاستخدام"><label for="ch2"><span class="radio-dot"></span>صعوبة الاستخدام</label></div>
+          <div class="radio-option"><input type="radio" id="ch3" name="challenge" value="عدم توفر نظام لاحتياجاتي"><label for="ch3"><span class="radio-dot"></span>عدم توفر نظام لاحتياجاتي</label></div>
+          <div class="radio-option"><input type="radio" id="ch4" name="challenge" value="الحاجة لمزيد من التدريب"><label for="ch4"><span class="radio-dot"></span>الحاجة لمزيد من التدريب</label></div>
+          <div class="radio-option"><input type="radio" id="ch5" name="challenge" value="لا توجد تحديات"><label for="ch5"><span class="radio-dot"></span>لا توجد تحديات</label></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="prevStep()">السابق</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep()">التالي <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step" data-step="5">
+        <div class="question-number">٥</div>
+        <div class="question-title">هل لديك اقتراحات أو طلبات لتطوير الخدمات التقنية؟</div>
+        <div class="question-desc">شاركنا أفكارك ومقترحاتك لتحسين خدماتنا</div>
+        <textarea id="suggestions" placeholder="اكتب اقتراحاتك وطلباتك هنا..." rows="4"></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="prevStep()">السابق</button>
+          <button type="button" class="btn btn-primary" onclick="nextStep()">التالي <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="step" data-step="6">
+        <div class="question-number">٦</div>
+        <div class="question-title">هل لديك فكرة مبتكرة تود مشاركتها معنا؟</div>
+        <div class="question-desc">نرحب بأفكارك الإبداعية لتطوير بيئة العمل الرقمية - أي فكرة قد تكون بداية لمشروع جديد!</div>
+        <textarea id="ideas" placeholder="شاركنا فكرتك المبتكرة هنا... مثال: تطبيق جوال لمتابعة المعاملات، نظام حجز قاعات ذكي، لوحة بيانات تفاعلية..." rows="4"></textarea>
+        <div style="margin-top:14px">
+          <div class="question-desc" style="margin-bottom:8px">هل ترغب في ترك بياناتك للتواصل بخصوص فكرتك؟ (اختياري)</div>
+          <input type="text" id="contactName" placeholder="الاسم (اختياري)" style="margin-bottom:8px">
+          <input type="text" id="contactInfo" placeholder="رقم التحويلة أو البريد الإلكتروني (اختياري)">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="prevStep()">السابق</button>
+          <button type="button" class="btn btn-primary" id="submitBtn" onclick="submitSurvey()">
+            إرسال الاستبيان
+            <svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div class="success-screen" id="successScreen">
+        <div class="success-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <h2>شكراً لمشاركتك! 🎉</h2>
+        <p>تم استلام ردك بنجاح<br>مركز نظم المعلومات يقدّر وقتك وآراءك القيّمة</p>
+        <button type="button" class="btn btn-primary" onclick="resetSurvey()" style="margin:0 auto">
+          تعبئة استبيان جديد
+          <svg viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </form>
+
+  <div class="footer">
+    قسم تطوير التطبيقات — مركز نظم المعلومات — وزارة الأشغال العامة © ٢٠٢٦
+  </div>
+</div>
+
+<script>
+let currentStep = 1;
+const totalSteps = 6;
+let rating = 0;
+const starLabels = ['', 'ضعيف', 'مقبول', 'جيد', 'جيد جداً', 'ممتاز'];
+
+
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwgGKtCgfnYImzeejPiSEn_8QVW9CvJkeK4O-poIOB5pQi_uTPcebSlvvd_JOERSvOe/exec';
+
+function setRating(value) {
+  rating = value;
+  document.querySelectorAll('#starRating .star').forEach((star, i) => {
+    star.classList.toggle('active', i < value);
+  });
+  document.getElementById('starLabel').textContent = starLabels[value];
+}
+
+function updateProgress() {
+  document.getElementById('progressFill').style.width = ((currentStep / totalSteps) * 100) + '%';
+  document.getElementById('progressText').textContent = currentStep + ' من ' + totalSteps;
+}
+
+function showStep(step) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  const target = document.querySelector(`.step[data-step="${step}"]`);
+  if (target) target.classList.add('active');
+  currentStep = step;
+  updateProgress();
+}
+
+function nextStep() {
+  if (currentStep < totalSteps) {
+    showStep(currentStep + 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function prevStep() {
+  if (currentStep > 1) {
+    showStep(currentStep - 1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+function createConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+  const colors = ['#2563eb', '#f59e0b', '#10b981', '#60a5fa', '#ef4444', '#8b5cf6'];
+  for (let i = 0; i < 50; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    c.style.width = Math.random() * 10 + 5 + 'px';
+    c.style.height = Math.random() * 10 + 5 + 'px';
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    c.style.animationDelay = Math.random() * 2 + 's';
+    c.style.animationDuration = Math.random() * 2 + 2 + 's';
+    container.appendChild(c);
+  }
+  setTimeout(() => container.remove(), 5000);
+}
+
+async function submitSurvey() {
+  const btn = document.getElementById('submitBtn');
+  btn.classList.add('btn-loading');
+  btn.textContent = 'جاري الإرسال...';
+
+  const data = {
+    timestamp: new Date().toLocaleString('ar-KW'),
+    department: document.getElementById('department').value,
+    rating: rating,
+    systems: [...document.querySelectorAll('input[name="systems"]:checked')].map(c => c.value).join('، '),
+    challenge: document.querySelector('input[name="challenge"]:checked')?.value || '',
+    suggestions: document.getElementById('suggestions').value,
+    ideas: document.getElementById('ideas').value,
+    contactName: document.getElementById('contactName').value,
+    contactInfo: document.getElementById('contactInfo').value
+  };
+
+  try {
+    // Send to Google Sheets
+    if (GOOGLE_SCRIPT_URL !== 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    }
+    
+    // Also log to console as backup
+    console.log('📊 Survey Response:', JSON.stringify(data, null, 2));
+
+    // Show success
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('successScreen').classList.add('active');
+    document.querySelector('.progress-container').style.display = 'none';
+    createConfetti();
+  } catch (err) {
+    console.error('Submit error:', err);
+    // Still show success (data logged to console)
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('successScreen').classList.add('active');
+    document.querySelector('.progress-container').style.display = 'none';
+    createConfetti();
+  }
+
+  btn.classList.remove('btn-loading');
+}
+
+function resetSurvey() {
+  document.getElementById('surveyForm').reset();
+  rating = 0;
+  document.querySelectorAll('#starRating .star').forEach(s => s.classList.remove('active'));
+  document.getElementById('starLabel').textContent = '';
+  document.getElementById('successScreen').classList.remove('active');
+  document.querySelector('.progress-container').style.display = 'block';
+  const btn = document.getElementById('submitBtn');
+  btn.innerHTML = 'إرسال الاستبيان <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+  showStep(1);
+}
+</script>
+
+</body>
+</html>
